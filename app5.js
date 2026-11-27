@@ -1,3 +1,5 @@
+'use strict';
+
 const express = require("express");
 const app = express();
 
@@ -24,6 +26,16 @@ const station2 = [
   { id: 7, code: 'JE18', name: '蘇我駅', change: '内房線，外房線', passengers: 31328, distance: 43.0 }
 ];
 
+const usedStationIds = new Set(station2.map((row) => row.id));
+const station2Form = express.urlencoded({ extended: false, limit: '4kb' });
+const invalidStationMessage = 'ID、駅コード、駅名、乗降客数、東京駅からの距離を正しく入力してください。';
+
+function getStationNumber(params) {
+  if (!/^\d+$/.test(params.number)) return -1;
+  const number = Number(params.number);
+  return Number.isSafeInteger(number) && number < station2.length ? number : -1;
+}
+
 app.get('/keiyo2', (req, res) => {
   let keyword = '';
   if (typeof req.query.keyword === 'string') {
@@ -32,14 +44,17 @@ app.get('/keiyo2', (req, res) => {
   res.render('keiyo2', { data: station2, keyword });
 });
 
+// 固定の /create は /:number より先に登録する。
+app.get('/keiyo2/create', (req, res) => {
+  res.sendFile(__dirname + '/public/keiyo2_add.html');
+});
+
 app.get('/keiyo2/:number', (req, res) => {
-  const number = Number(req.params.number);
-  // 配列の範囲外を指定された場合は、詳細画面の代わりに404を返す。
-  if (!Number.isInteger(number) || number < 0 || number >= station2.length) {
+  const number = getStationNumber(req.params);
+  if (number === -1) {
     return res.status(404).send('指定された駅はありません。');
   }
-  const detail = station2[number];
-  res.render('keiyo2_detail', { data: detail });
+  res.render('keiyo2_detail', { data: station2[number], number });
 });
 
 app.get('/keiyo', (req, res) => {
@@ -90,10 +105,9 @@ app.post('/keiyo_add', express.urlencoded({ extended: false, limit: '2kb' }), (r
   res.redirect(303, '/public/keiyo_success.html');
 });
 
-// 第9回 やってみよう(3)：station2 は項目が6つあるので、追加分の3つも確認する。
-function readStation2(query) {
-  const base = readStation(query);
-  const { change = '', passengers, distance } = query;
+function readStation2(input) {
+  const base = readStation(input);
+  const { change = '', passengers, distance } = input;
   if (!base ||
       typeof change !== 'string' || change.trim().length > 100 ||
       typeof passengers !== 'string' || !/^\d+$/.test(passengers) ||
@@ -111,12 +125,63 @@ function readStation2(query) {
 }
 
 app.get('/keiyo2_add', (req, res) => {
-  const row = readStation2(req.query);
+  res.redirect('/keiyo2/create');
+});
+
+app.post('/keiyo2', station2Form, (req, res) => {
+  const row = readStation2(req.body ?? {});
   if (!row) {
-    return res.status(400).send('ID、駅コード、駅名、乗降客数、東京駅からの距離を正しく入力してください。');
+    return res.status(400).send(invalidStationMessage);
   }
+  if (usedStationIds.has(row.id)) {
+    return res.status(409).send('使用済みのIDです。別のIDを入力してください。');
+  }
+  usedStationIds.add(row.id);
   station2.push(row);
-  res.redirect('/keiyo2');
+  res.redirect(303, '/keiyo2');
+});
+
+app.get('/keiyo2/edit/:number', (req, res) => {
+  const number = getStationNumber(req.params);
+  if (number === -1) return res.status(404).send('指定された駅はありません。');
+  res.render('keiyo2_edit', { data: station2[number], number, error: '' });
+});
+
+app.post('/keiyo2/update/:number', station2Form, (req, res) => {
+  const number = getStationNumber(req.params);
+  if (number === -1) return res.status(404).send('指定された駅はありません。');
+
+  const values = req.body ?? {};
+  const id = station2[number].id;
+  if (values.expectedId !== String(id)) {
+    return res.status(409).send('駅一覧が更新されました。一覧から対象の駅を開き直してください。');
+  }
+  const row = readStation2({ ...values, id: String(id) });
+  if (!row) {
+    return res.status(400).render('keiyo2_edit', {
+      data: station2[number], number, error: invalidStationMessage
+    });
+  }
+  station2[number] = row;
+  res.redirect(303, '/keiyo2/' + number);
+});
+
+app.get('/keiyo2/delete/:number', (req, res) => {
+  const number = getStationNumber(req.params);
+  if (number === -1) return res.status(404).send('指定された駅はありません。');
+  res.render('keiyo2_delete', { data: station2[number], number });
+});
+
+app.post('/keiyo2/delete/:number', station2Form, (req, res) => {
+  const number = getStationNumber(req.params);
+  if (number === -1) return res.status(404).send('指定された駅はありません。');
+
+  // 削除で配列の位置がずれたとき、確認画面とは別の駅を消さない。
+  if (req.body?.expectedId !== String(station2[number].id)) {
+    return res.status(409).send('駅一覧が更新されました。一覧から対象の駅を開き直してください。');
+  }
+  station2.splice(number, 1);
+  res.redirect(303, '/keiyo2');
 });
 
 app.get('/form-example', (req, res) => {
