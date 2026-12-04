@@ -60,19 +60,28 @@ IDはアプリケーションごとに1から始まる正の整数とする。�
 ### ページ遷移
 
 ```mermaid
-flowchart TD
-    M["メニュー /report"] --> L["一覧 /report/techniques"]
-    L -->|"メニューに戻る"| M
-    L -->|"種目・技名を選ぶ"| D["詳細 /report/techniques/:id"]
-    L -->|"追加する"| N["追加 /report/techniques/new"]
-    N -->|"登録成功"| D
-    N -->|"取り消し"| L
-    D -->|"一覧に戻る"| L
-    D -->|"変更する"| E["変更 /report/techniques/:id/edit"]
-    E -->|"保存成功または取り消し"| D
-    D -->|"削除する"| C["削除確認 /report/techniques/:id/delete"]
-    C -->|"削除成功"| L
-    C -->|"取り消し"| D
+stateDiagram-v2
+    state "メニュー" as Menu
+    state "一覧表示" as List
+    state "詳細表示" as Detail
+    state "追加画面" as Add
+    state "編集画面" as Edit
+    state "削除確認" as ConfirmDelete
+
+    [*] --> Menu
+    Menu --> List
+    List --> Menu: メニューに戻る
+    List --> Detail: 種目・技名を選ぶ
+    List --> Add: 追加する
+    Add --> Detail: 登録成功
+    Add --> List: 取り消し
+    Detail --> List: 一覧に戻る
+    Detail --> Edit: 変更する
+    Edit --> Detail: 保存成功
+    Edit --> Detail: 取り消し
+    Detail --> ConfirmDelete: 削除する
+    ConfirmDelete --> List: 削除成功
+    ConfirmDelete --> Detail: 取り消し
 ```
 
 ### スキーマ
@@ -121,19 +130,28 @@ flowchart TD
 ### ページ遷移
 
 ```mermaid
-flowchart TD
-    M["メニュー /report"] --> L["一覧 /report/practices"]
-    L -->|"メニューに戻る"| M
-    L -->|"練習内容を選ぶ"| D["詳細 /report/practices/:id"]
-    L -->|"追加する"| N["追加 /report/practices/new"]
-    N -->|"登録成功"| D
-    N -->|"取り消し"| L
-    D -->|"一覧に戻る"| L
-    D -->|"変更する"| E["変更 /report/practices/:id/edit"]
-    E -->|"保存成功または取り消し"| D
-    D -->|"削除する"| C["削除確認 /report/practices/:id/delete"]
-    C -->|"削除成功"| L
-    C -->|"取り消し"| D
+stateDiagram-v2
+    state "メニュー" as Menu
+    state "一覧表示" as List
+    state "詳細表示" as Detail
+    state "追加画面" as Add
+    state "編集画面" as Edit
+    state "削除確認" as ConfirmDelete
+
+    [*] --> Menu
+    Menu --> List
+    List --> Menu: メニューに戻る
+    List --> Detail: 練習内容を選ぶ
+    List --> Add: 追加する
+    Add --> Detail: 登録成功
+    Add --> List: 取り消し
+    Detail --> List: 一覧に戻る
+    Detail --> Edit: 変更する
+    Edit --> Detail: 保存成功
+    Edit --> Detail: 取り消し
+    Detail --> ConfirmDelete: 削除する
+    ConfirmDelete --> List: 削除成功
+    ConfirmDelete --> Detail: 取り消し
 ```
 
 ### スキーマ
@@ -184,19 +202,28 @@ flowchart TD
 ### ページ遷移
 
 ```mermaid
-flowchart TD
-    M["メニュー /report"] --> L["一覧 /report/results"]
-    L -->|"メニューに戻る"| M
-    L -->|"大会名を選ぶ"| D["詳細 /report/results/:id"]
-    L -->|"追加する"| N["追加 /report/results/new"]
-    N -->|"登録成功"| D
-    N -->|"取り消し"| L
-    D -->|"一覧に戻る"| L
-    D -->|"変更する"| E["変更 /report/results/:id/edit"]
-    E -->|"保存成功または取り消し"| D
-    D -->|"削除する"| C["削除確認 /report/results/:id/delete"]
-    C -->|"削除成功"| L
-    C -->|"取り消し"| D
+stateDiagram-v2
+    state "メニュー" as Menu
+    state "一覧表示" as List
+    state "詳細表示" as Detail
+    state "追加画面" as Add
+    state "編集画面" as Edit
+    state "削除確認" as ConfirmDelete
+
+    [*] --> Menu
+    Menu --> List
+    List --> Menu: メニューに戻る
+    List --> Detail: 大会名を選ぶ
+    List --> Add: 追加する
+    Add --> Detail: 登録成功
+    Add --> List: 取り消し
+    Detail --> List: 一覧に戻る
+    Detail --> Edit: 変更する
+    Edit --> Detail: 保存成功
+    Edit --> Detail: 取り消し
+    Detail --> ConfirmDelete: 削除する
+    ConfirmDelete --> List: 削除成功
+    ConfirmDelete --> Detail: 取り消し
 ```
 
 ### スキーマ
@@ -334,4 +361,4 @@ POSTとPUTの本文はJSONとし、`Content-Type: application/json`を指定す�
 
 ## 9. 参照資料
 
-第11回「ドキュメント」の補足3と「やってみよう」に従い、設計を整理した。[manaba 第11回 ドキュメント](https://cit.manaba.jp/ct/page_1946030c1673937)
+第11回「ドキュメント」の補足3に沿って設計を整理した。Markdownの書式は配布の `example.md`、ページ遷移図の書き方は `page_sequence.md` を参照した。[manaba 第11回 ドキュメント](https://cit.manaba.jp/ct/page_1946030c1673937)
