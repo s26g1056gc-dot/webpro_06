@@ -350,23 +350,32 @@ POSTとPUTの本文はJSONとし、`Content-Type: application/json`を指定す�
 
 ### 3.9　採用する技術と理由
 
-配列、オブジェクト、繰り返し、フォーム、Express、EJSを基本にする。第10回で扱ったCRUDと、パスパラメータ・リクエスト本文の受け取り方を用いる。JSONを使う通信など、この設計で採用する書き方の概要と理由を次に記す。
+配列、オブジェクト、繰り返し、フォーム、Express、EJSを使う。第10回で扱ったCRUDに沿って、一覧・詳細・追加・変更・削除の役割を分ける。
 
-| 技術・書き方 | 概要 | 採用する理由 |
+**配布コードにある技術**
+
+| 技術 | このシステムでの使い方 |
+|---|---|
+| REST APIとHTTPメソッド | URLで対象を表し、GETで一覧・詳細、POSTで追加、PUTで変更、DELETEで削除を行う |
+| `fetch()` | ブラウザからメソッドを指定してAPIを呼ぶ。応答の成否を確認してから画面を移動する |
+| `res.json()` | サーバーから一覧・詳細・変更結果などをJSONで返す |
+
+配布の `rest.js` には `fetch()` でGET・POST・PUT・DELETEを送る例がある。配布の `app8.js` にあるPUT・DELETEの処理は確認用のJSONを返す。今回のアプリでは、URLのIDから配列内の対象を探し、PUTで内容を置き換え、DELETEでその1件を取り除く。[配布のブラウザ側コード](public/rest.js)・[配布のサーバー側コード](app8.js)
+
+**配布例から追加する技術と理由**
+
+配布例では `Content-Type` に `application/x-www-form-urlencoded` を指定し、サーバーに `express.urlencoded()` を設定している。この設計のPOSTとPUTでは、リクエスト本文をJSONで送る。
+
+| 技術 | 概要 | 採用理由 |
 |---|---|---|
-| REST APIとHTTPメソッド | URLとGET・POST・PUT・DELETEなどでデータと操作を表す | 一覧・詳細・追加・変更・削除をAPIとして実装するという条件に対応するため |
-| JSON | 項目名と値を使ってデータを表す形式 | ブラウザとサーバーで同じ項目名のデータを受け渡すため |
-| `fetch()` | ブラウザのJavaScriptからHTTPリクエストを送る機能 | 画面からAPIを呼び、PUTやDELETEも送信するため |
-| `express.json()` | JSONのリクエスト本文を解析する処理 | JSONで届いた値を`req.body`から取り出すため |
-| `trim()`と型・範囲のチェック | 前後の空白を除き、文字列・数値・日付の条件を確認する | 空欄や形式の違うデータを登録しないため |
-| `Number.isSafeInteger()` | JavaScriptで安全に扱える整数か確認する | IDや回数に小数・不適切な値を使わないため |
-| IDによる検索と採番 | 配列の位置とは別の識別番号で対象を決める | 削除後も、別のデータの詳細を誤って開かないようにするため |
+| JSON形式のリクエスト本文 | 練習回数を数値に変換するなど、項目ごとに型をそろえてから `JSON.stringify()` で文字列にして送る | 練習回数などの数値と説明などの文字列を型ごとに区別しながら、3システムで共通の形式を使えるため |
+| `express.json()` | `Content-Type: application/json` の本文を解析するExpressの処理 | 追加・変更の入力を `req.body` の項目として受け取り、型や範囲を確認するため |
 
-通常のHTMLフォームで指定するGET・POSTに加え、APIにはPUT・DELETEも使う。この設計では`fetch()`でメソッドを指定する。通信後はHTTPの成功・失敗も確認し、失敗時に成功画面へ進まないようにする。[MDNのFetch APIの説明](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch)
+**実装上の工夫**
 
-`'use strict';`は、宣言していない変数への代入などをエラーとして扱うための指定である。送信された値のチェックとは役割を分ける。[MDNのstrict modeの説明](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Strict_mode)
+入力した文字列は `trim()` で前後の空白を除き、必須項目・型・範囲を確認する。IDや回数には `Number.isSafeInteger()` を使い、安全に扱える整数かどうかを調べる。IDは配列内の位置と別に管理するため、あるデータを削除した後も残ったデータのIDは変わらない。
 
-これらは採用予定の技術の説明である。実装時に異なる書き方を採用した場合は、実際のコードに合わせて概要と採用理由を更新する。
+JavaScriptファイルの先頭に置く `'use strict';` は、宣言していない変数への代入などをエラーとして扱う指定である。[MDNのstrict modeの説明](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Strict_mode)
 
 ### 3.10　実装後の確認項目
 
