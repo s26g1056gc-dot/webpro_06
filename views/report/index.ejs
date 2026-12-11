@@ -1,0 +1,11 @@
+<%- include('head', { title: '体操と柔道の記録' }) %>
+  <main>
+    <h1>体操と柔道の記録</h1>
+    <ul>
+      <% for (const system of systems) { %>
+        <li><a href="/report/<%= system.key %>"><%= system.title %></a></li>
+      <% } %>
+    </ul>
+  </main>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<%
+  const pageLabels = { list: '一覧', detail: '詳細', new: '追加', edit: '変更', delete: '削除確認' };
+  const title = `${system.title}の${pageLabels[mode]}`;
+  const detailPath = `${pagePath}/${encodeURIComponent(id)}`;
+  const listFields = system.listKeys.map(key => system.fields.find(field => field.key === key));
+%>
+<%- include('head', { title }) %>
+  <main data-mode="<%= mode %>" data-page-path="<%= pagePath %>"
+        data-api-path="<%= apiPath %>" data-id="<%= id %>" data-name-key="<%= system.nameKey %>">
+    <h1><%= title %></h1>
+    <p id="message" role="alert" hidden></p>
+
+    <% if (mode === 'list') { %>
+      <nav><a href="/report">メニューに戻る</a><a href="<%= pagePath %>/new">追加する</a></nav>
+      <p id="empty" hidden>登録されているデータはありません。</p>
+      <table hidden>
+        <thead>
+          <tr>
+            <th scope="col" data-key="id">ID</th>
+            <% for (const field of listFields) { %>
+              <th scope="col" data-key="<%= field.key %>"><%= field.label %></th>
+            <% } %>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    <% } %>
+
+    <% if (mode === 'detail' || mode === 'delete') { %>
+      <% if (mode === 'delete') { %><p>このデータを削除しますか？</p><% } %>
+      <dl hidden>
+        <dt>ID</dt>
+        <dd data-field="id"></dd>
+        <% for (const field of (mode === 'detail' ? system.fields : listFields)) { %>
+          <dt><%= field.label %></dt>
+          <dd data-field="<%= field.key %>"></dd>
+        <% } %>
+      </dl>
+    <% } %>
+
+    <% if (mode === 'detail') { %>
+      <nav>
+        <a href="<%= pagePath %>">一覧に戻る</a>
+        <span id="record-actions" hidden>
+          <a href="<%= detailPath %>/edit">変更する</a>
+          <a href="<%= detailPath %>/delete">削除する</a>
+        </span>
+      </nav>
+    <% } %>
+
+    <% if (mode === 'new' || mode === 'edit' || mode === 'delete') { %>
+      <form>
+        <% if (mode !== 'delete') { %>
+          <% for (const field of system.fields) { %>
+            <label for="<%= field.key %>"><%= field.label %><%= field.optional ? '（任意）' : '' %></label>
+            <% if (field.type === 'select') { %>
+              <select id="<%= field.key %>" name="<%= field.key %>" required>
+                <option value="">選択してください</option>
+                <% for (const category of categories) { %>
+                  <option value="<%= category %>"><%= category %></option>
+                <% } %>
+              </select>
+            <% } else if (field.multiline) { %>
+              <textarea id="<%= field.key %>" name="<%= field.key %>" rows="4"
+                        maxlength="<%= field.max %>" <%= field.optional ? '' : 'required' %>></textarea>
+            <% } else if (field.type === 'number') { %>
+              <input id="<%= field.key %>" name="<%= field.key %>" type="number" min="1" step="1" required>
+            <% } else if (field.type === 'date') { %>
+              <input id="<%= field.key %>" name="<%= field.key %>" type="date" required>
+            <% } else { %>
+              <input id="<%= field.key %>" name="<%= field.key %>" type="text" maxlength="<%= field.max %>" required>
+            <% } %>
+          <% } %>
+        <% } %>
+        <p>
+          <button type="submit" disabled><%= { new: '登録する', edit: '保存する', delete: '削除する' }[mode] %></button>
+          <a href="<%= mode === 'new' ? pagePath : detailPath %>">取り消す</a>
+        </p>
+      </form>
+    <% } %>
+  </main>
+  <script src="/public/report.js" defer></script>
+</body>
+</html>
