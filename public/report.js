@@ -6,7 +6,12 @@ const message = document.querySelector('#message');
 const recordUrl = `${apiPath}/${encodeURIComponent(id)}`;
 
 async function request(url, options) {
-  const response = await fetch(url, options);
+  let response;
+  try {
+    response = await fetch(url, options);
+  } catch {
+    throw new Error('サーバーに接続できませんでした。サーバーが起動しているか確認してください。');
+  }
   const data = await response.json();
   if (!response.ok) throw new Error(data.error || '処理に失敗しました。');
   return data;
