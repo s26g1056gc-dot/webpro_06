@@ -1,9 +1,15 @@
-<%- include('head', { title: '体操と柔道の記録' }) %>
+<%- include('head', { title: '体操と柔道の記録', systems, currentKey: '' }) %>
   <main>
     <h1>体操と柔道の記録</h1>
-    <ul>
+    <p class="menu-lead">管理したい記録を選んでください。</p>
+    <ul class="menu-list">
       <% for (const system of systems) { %>
-        <li><a href="/report/<%= system.key %>"><%= system.title %></a></li>
+        <li>
+          <a class="menu-card" href="/report/<%= system.key %>">
+            <span class="menu-card-title"><%= system.title %></span>
+            <span class="menu-card-desc"><%= system.summary %></span>
+          </a>
+        </li>
       <% } %>
     </ul>
   </main>
